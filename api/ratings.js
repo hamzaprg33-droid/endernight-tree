@@ -16,9 +16,7 @@ async function redis(...cmd) {
 module.exports = async (req, res) => {
   try {
     if (req.method === "POST") {
-      const { name, stars, text = "", code } = req.body || {};
-      if (!process.env.RATING_CODE || code !== process.env.RATING_CODE)
-        return res.status(403).json({ error: "code" });
+      const { name, stars, text = "" } = req.body || {};
       const n = String(name || "").trim().slice(0, 30);
       const s = Number(stars);
       if (!n || !Number.isInteger(s) || s < 1 || s > 5)
