@@ -65,11 +65,10 @@ input,textarea{width:100%;font:inherit;color:var(--text);background:rgba(0,0,0,.
 
 <h2 data-de="Bewerte meine Arbeit" data-en="Rate my work"></h2>
 <form class="box" id="form">
- <p data-de="Nur für Leute, für die ich schon gearbeitet habe. Den Code bekommst du von mir." data-en="Only for people I have worked for. Ask me for the code."></p>
+ <p data-de="Nur für Leute, für die ich schon gearbeitet habe." data-en="Only for people I have worked for."></p>
  <div id="pick"></div>
  <input id="name" maxlength="30" required data-ph-de="Dein Name" data-ph-en="Your name">
  <textarea id="text" maxlength="300" rows="3" data-ph-de="Beschreibung (optional)" data-ph-en="Description (optional)"></textarea>
- <input id="code" type="password" required data-ph-de="Bewertungscode" data-ph-en="Rating code">
  <button data-de="Bewertung senden" data-en="Send rating"></button>
  <p id="msg" role="status"></p>
 </form>
@@ -91,7 +90,6 @@ try { lang = localStorage.getItem("lang") || "de"; } catch {}
 const star = (n) => "★".repeat(n) + "☆".repeat(5 - n);
 const messages = {
  ok:["Danke für deine Bewertung!","Thanks for your rating!"],
- code:["Der Code ist falsch.","Wrong code."],
  stars:["Bitte wähle 1 bis 5 Sterne.","Please choose 1 to 5 stars."],
  server:["Speichern hat nicht geklappt. Versuch es später nochmal.","Saving failed. Please try again later."]
 };
@@ -141,9 +139,9 @@ $("#form").onsubmit = async (e) => {
  if (!stars) { msg = "stars"; return render(); }
  try {
   const r = await fetch("/api/ratings", {method:"POST", headers:{"Content-Type":"application/json"},
-   body: JSON.stringify({name:$("#name").value, text:$("#text").value, code:$("#code").value, stars})});
+   body: JSON.stringify({name:$("#name").value, text:$("#text").value, stars})});
   if (r.ok) { ratings = await r.json(); msg = "ok"; $("#form").reset(); stars = 0; drawPick(); }
-  else msg = r.status === 403 ? "code" : "server";
+  else msg = "server";
  } catch { msg = "server"; }
  render();
 };
