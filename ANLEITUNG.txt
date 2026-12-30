@@ -1,0 +1,6 @@
+1. profil.png ist schon dabei.
+2. index.html, profil.png und den Ordner api in ein GitHub-Repository hochladen.
+3. Auf vercel.com: Add New > Project > Repository importieren > Deploy.
+4. Im Vercel Marketplace Upstash Redis (kostenloser Tarif) installieren und mit dem Projekt verbinden.
+5. Settings > Environment Variables: RATING_CODE mit eigenem langem Passwort anlegen.
+6. Unter Deployments einmal Redeploy ausführen.

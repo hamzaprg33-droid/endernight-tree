@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endernight</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--text:#e6ece9;--soft:#a9bab7;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--text);line-height:1.6;min-height:100vh;padding:40px 18px;
+ background:
+  radial-gradient(ellipse at 0% 0%,#24503e 0,transparent 60%),
+  radial-gradient(ellipse at 75% 30%,#1d4248 0,transparent 55%),
+  radial-gradient(ellipse at 20% 75%,#1b3a4a 0,transparent 55%),
+  radial-gradient(ellipse at 100% 100%,#26386b 0,transparent 65%),
+  linear-gradient(135deg,#1a3a30,#1b2b48);
+ background-attachment:fixed}
+main{max-width:620px;margin:auto}
+header{text-align:center}
+.pfp{width:128px;height:128px;border-radius:50%;object-fit:cover;border:4px solid var(--line);background:#1d3b3a}
+h1{font-size:2rem;font-weight:800}
+h2{font-size:1.25rem;margin:36px 0 12px}
+.stars{color:#e8c872;letter-spacing:2px}
+.box,.link{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.box{padding:18px;margin-top:20px}
+.lang{float:right;display:flex;gap:4px;margin:0 0 8px 12px}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:4px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#3b6e68}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.link{display:flex;gap:12px;align-items:center;padding:12px;color:inherit;text-decoration:none;line-height:1.3}
+.link:hover,button:hover{border-color:#8fc0b4}
+.link img,.icon{width:32px;height:32px;flex:none;font-size:26px;text-align:center}
+.link small{display:block;color:var(--soft)}
+input,textarea{width:100%;font:inherit;color:var(--text);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:9px;padding:9px;margin-bottom:10px}
+#pick button{background:none;border:0;font-size:2rem;padding:0 3px;color:#e8c872}
+.review{margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <img class="pfp" src="profil.png" alt="Profilbild von Endernight">
+ <h1>Endernight</h1>
+ <div><span class="stars" id="avgStars">☆☆☆☆☆</span> <span id="avgText"></span></div>
+</header>
+
+<section class="box">
+ <div class="lang"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+ <div data-show="de">
+  <p>Hallo, ich bin Endernight!<br>Ich programmiere sehr gerne an eigenen Projekten und freue mich immer, an anderen Projekten teilzunehmen.</p><br>
+  <p>Zum Coden benutze ich hauptsächlich VS Code und Roblox Studio.</p><br>
+  <p>Diese Programmiersprachen kann ich:<br>Java, JavaScript, Lua(u), CSS, HTML und C++</p>
+ </div>
+ <div data-show="en" lang="en">
+  <p>Hi, I’m Endernight!<br>I love programming my own projects and I’m always happy to join other projects.</p><br>
+  <p>I mainly code with VS Code and Roblox Studio.</p><br>
+  <p>Languages I know:<br>Java, JavaScript, Lua(u), CSS, HTML and C++</p>
+ </div>
+</section>
+
+<h2 data-de="Projekte" data-en="Projects"></h2>
+<nav class="grid" id="links"></nav>
+
+<h2 data-de="Bewerte meine Arbeit" data-en="Rate my work"></h2>
+<form class="box" id="form">
+ <p data-de="Nur für Leute, für die ich schon gearbeitet habe. Den Code bekommst du von mir." data-en="Only for people I have worked for. Ask me for the code."></p>
+ <div id="pick"></div>
+ <input id="name" maxlength="30" required data-ph-de="Dein Name" data-ph-en="Your name">
+ <textarea id="text" maxlength="300" rows="3" data-ph-de="Beschreibung (optional)" data-ph-en="Description (optional)"></textarea>
+ <input id="code" type="password" required data-ph-de="Bewertungscode" data-ph-en="Rating code">
+ <button data-de="Bewertung senden" data-en="Send rating"></button>
+ <p id="msg" role="status"></p>
+</form>
+<div id="reviews"></div>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+// Links: [Projekt, Rolle DE, Rolle EN, Art, Icon-Domain, URL]
+const links = [
+ ["Magdeburg RP","Inhaber","Owner","Discord","discord.com","https://discord.gg/jbSYhrT9Re"],
+ ["Phoenix SMP","Developer","Developer","Discord (Minecraft)","discord.com","https://discord.gg/hpMucWQDxj"],
+ ["Phoenix SMP","Developer","Developer","Website (Minecraft)","","https://phoenixsmp.neocities.org/home/"],
+ ["Kick a Ball","Stv. Inhaber","Deputy owner","Discord (Roblox)","discord.com","https://discord.gg/tbQ9tUu3HR"],
+ ["Kick a Ball","Stv. Inhaber","Deputy owner","Roblox","roblox.com","https://www.roblox.com/de/communities/741775453/New-Kick-a-Ball#!/about"]
+];
+let lang = "de", stars = 0, ratings = null, msg = "";
+try { lang = localStorage.getItem("lang") || "de"; } catch {}
+const star = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+const messages = {
+ ok:["Danke für deine Bewertung!","Thanks for your rating!"],
+ code:["Der Code ist falsch.","Wrong code."],
+ stars:["Bitte wähle 1 bis 5 Sterne.","Please choose 1 to 5 stars."],
+ server:["Speichern hat nicht geklappt. Versuch es später nochmal.","Saving failed. Please try again later."]
+};
+
+function render() {
+ const i = lang === "de" ? 0 : 1;
+ document.documentElement.lang = lang;
+ $$("[data-de]").forEach(e => e.textContent = e.dataset[lang]);
+ $$("[data-ph-de]").forEach(e => e.placeholder = e.getAttribute("data-ph-" + lang));
+ $$("[data-show]").forEach(e => e.hidden = e.dataset.show !== lang);
+ $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+ $("#links").innerHTML = links.map(([p, de, en, kind, icon, url]) =>
+  `<a class="link" href="${url}" target="_blank" rel="noopener">
+   ${icon ? `<img src="https://www.google.com/s2/favicons?domain=${icon}&sz=64" alt="">` : `<span class="icon">🌐</span>`}
+   <span><b>${p}</b><small>${[de, en][i]}</small><small>${kind}</small></span></a>`).join("");
+ $("#msg").textContent = msg ? messages[msg][i] : "";
+ if (!ratings) { $("#avgText").textContent = ["Noch nicht geladen","Not loaded yet"][i]; return; }
+ const n = ratings.length, avg = n ? ratings.reduce((a, r) => a + r.stars, 0) / n : 0;
+ $("#avgStars").textContent = star(Math.round(avg));
+ $("#avgText").textContent = n
+  ? `${avg.toLocaleString(lang, {maximumFractionDigits:1})} / 5 (${n} ${n === 1 ? ["Bewertung","rating"][i] : ["Bewertungen","ratings"][i]})`
+  : ["Noch keine Bewertungen","No ratings yet"][i];
+ $("#reviews").replaceChildren(...ratings.map(r => {
+  const d = document.createElement("div"), b = document.createElement("b"),
+        s = document.createElement("span"), p = document.createElement("p");
+  d.className = "box review"; s.className = "stars";
+  b.textContent = r.name + " "; s.textContent = star(r.stars); p.textContent = r.text;
+  d.append(b, s, p); return d;
+ }));
+}
+function drawPick() {
+ $("#pick").replaceChildren(...[1,2,3,4,5].map(n => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = n <= stars ? "★" : "☆";
+  b.setAttribute("aria-label", n + " / 5");
+  b.onclick = () => { stars = n; drawPick(); $("#pick").children[n-1].focus(); };
+  return b;
+ }));
+}
+$$("[data-lang]").forEach(b => b.onclick = () => {
+ lang = b.dataset.lang;
+ try { localStorage.setItem("lang", lang); } catch {}
+ render();
+});
+$("#form").onsubmit = async (e) => {
+ e.preventDefault();
+ if (!stars) { msg = "stars"; return render(); }
+ try {
+  const r = await fetch("/api/ratings", {method:"POST", headers:{"Content-Type":"application/json"},
+   body: JSON.stringify({name:$("#name").value, text:$("#text").value, code:$("#code").value, stars})});
+  if (r.ok) { ratings = await r.json(); msg = "ok"; $("#form").reset(); stars = 0; drawPick(); }
+  else msg = r.status === 403 ? "code" : "server";
+ } catch { msg = "server"; }
+ render();
+};
+drawPick(); render();
+fetch("/api/ratings").then(r => r.ok ? r.json() : null).then(d => { ratings = d; render(); }).catch(() => {});
+</script>
+</body>
+</html>
